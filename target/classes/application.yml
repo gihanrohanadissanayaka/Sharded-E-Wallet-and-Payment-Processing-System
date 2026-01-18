@@ -1,0 +1,16 @@
+server:
+  port: 8080
+
+ewallet:
+  partitions:
+    count: 3
+    replicas-per-partition: 3
+  heartbeat:
+    interval-ms: 1000
+    timeout-ms: 3000
+  transaction:
+    timeout-ms: 5000
+
+logging:
+  level:
+    com.ewallet: DEBUG

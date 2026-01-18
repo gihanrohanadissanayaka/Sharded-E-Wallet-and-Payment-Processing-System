@@ -1,0 +1,7 @@
+C:\Users\ZIN-CE-LP\Desktop\IIT\Sharded-E-Wallet-and-Payment-Processing-System\src\test\java\com\ewallet\EWalletApplicationTests.java
+C:\Users\ZIN-CE-LP\Desktop\IIT\Sharded-E-Wallet-and-Payment-Processing-System\src\test\java\com\ewallet\service\AccountServiceTest.java
+C:\Users\ZIN-CE-LP\Desktop\IIT\Sharded-E-Wallet-and-Payment-Processing-System\src\test\java\com\ewallet\transaction\TransactionServiceTest.java
+C:\Users\ZIN-CE-LP\Desktop\IIT\Sharded-E-Wallet-and-Payment-Processing-System\src\test\java\com\ewallet\domain\AccountTest.java
+C:\Users\ZIN-CE-LP\Desktop\IIT\Sharded-E-Wallet-and-Payment-Processing-System\src\test\java\com\ewallet\partition\PartitionTest.java
+C:\Users\ZIN-CE-LP\Desktop\IIT\Sharded-E-Wallet-and-Payment-Processing-System\src\test\java\com\ewallet\partition\PartitionResolverTest.java
+C:\Users\ZIN-CE-LP\Desktop\IIT\Sharded-E-Wallet-and-Payment-Processing-System\src\test\java\com\ewallet\replication\LeaderElectionTest.java
