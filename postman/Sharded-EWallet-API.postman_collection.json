@@ -1,0 +1,783 @@
+{
+	"info": {
+		"_postman_id": "e5f8d3a1-7b2c-4d5e-9f6a-1b3c5d7e9f1a",
+		"name": "Sharded E-Wallet API",
+		"description": "API collection for testing the Sharded E-Wallet and Payment Processing System.\n\nThis collection includes:\n- Clerk Operations (Account Creation, Balance Query)\n- Client Operations (Balance Query, Fund Transfer)\n- Admin Operations (System Status, Leader Election)\n\nBase URL: http://localhost:8080",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Clerk Operations",
+			"description": "Operations available to Clerks - Account creation and balance queries",
+			"item": [
+				{
+					"name": "Create Account - ACC001",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"accountNumber\": \"ACC001\",\n    \"initialBalance\": 1000.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "accounts"]
+						},
+						"description": "Creates a new account with the specified account number and initial balance."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Account - ACC002",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"accountNumber\": \"ACC002\",\n    \"initialBalance\": 500.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "accounts"]
+						},
+						"description": "Creates a second account for testing transfers."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Account - ACC003",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"accountNumber\": \"ACC003\",\n    \"initialBalance\": 750.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "accounts"]
+						},
+						"description": "Creates a third account for cross-partition testing."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Account - Zero Balance",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"accountNumber\": \"ACC004\",\n    \"initialBalance\": 0\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "accounts"]
+						},
+						"description": "Creates an account with zero initial balance."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Account Details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/accounts/ACC001",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "accounts", "ACC001"]
+						},
+						"description": "Retrieves detailed information about a specific account."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Balance (Clerk)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/balance/ACC001",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "balance", "ACC001"]
+						},
+						"description": "Clerk queries the balance of an account."
+					},
+					"response": []
+				},
+				{
+					"name": "List All Accounts",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "accounts"]
+						},
+						"description": "Lists all accounts across all partitions."
+					},
+					"response": []
+				},
+				{
+					"name": "List Accounts in Partition 0",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/partitions/0/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "partitions", "0", "accounts"]
+						},
+						"description": "Lists all accounts in partition 0."
+					},
+					"response": []
+				},
+				{
+					"name": "List Accounts in Partition 1",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/partitions/1/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "partitions", "1", "accounts"]
+						},
+						"description": "Lists all accounts in partition 1."
+					},
+					"response": []
+				},
+				{
+					"name": "List Accounts in Partition 2",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/partitions/2/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "partitions", "2", "accounts"]
+						},
+						"description": "Lists all accounts in partition 2."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Client Operations",
+			"description": "Operations available to Clients - Balance queries and fund transfers",
+			"item": [
+				{
+					"name": "Get Balance (Client)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/client/balance/ACC001",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "balance", "ACC001"]
+						},
+						"description": "Client queries their account balance."
+					},
+					"response": []
+				},
+				{
+					"name": "Transfer - Within Partition",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sourceAccountNumber\": \"ACC001\",\n    \"destinationAccountNumber\": \"ACC002\",\n    \"amount\": 100.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/client/transfer",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "transfer"]
+						},
+						"description": "Transfers funds between two accounts. The system automatically determines if it's within-partition or cross-partition."
+					},
+					"response": []
+				},
+				{
+					"name": "Transfer - Cross Partition",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sourceAccountNumber\": \"ACC001\",\n    \"destinationAccountNumber\": \"ACC003\",\n    \"amount\": 50.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/client/transfer",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "transfer"]
+						},
+						"description": "Transfers funds between accounts in different partitions using 2-Phase Commit."
+					},
+					"response": []
+				},
+				{
+					"name": "Transfer - Small Amount",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sourceAccountNumber\": \"ACC002\",\n    \"destinationAccountNumber\": \"ACC001\",\n    \"amount\": 25.50\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/client/transfer",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "transfer"]
+						},
+						"description": "Transfers a small amount between accounts."
+					},
+					"response": []
+				},
+				{
+					"name": "Transfer - Insufficient Balance (Should Fail)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sourceAccountNumber\": \"ACC004\",\n    \"destinationAccountNumber\": \"ACC001\",\n    \"amount\": 100.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/client/transfer",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "transfer"]
+						},
+						"description": "Attempts to transfer more than available balance. Should fail with insufficient balance error."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Transaction History for Account",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/client/transactions/ACC001",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "transactions", "ACC001"]
+						},
+						"description": "Retrieves all transactions involving a specific account."
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Transactions",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/client/transactions",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "transactions"]
+						},
+						"description": "Retrieves all transactions in the system."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin Operations",
+			"description": "System administration and monitoring operations",
+			"item": [
+				{
+					"name": "Get System Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/status",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "status"]
+						},
+						"description": "Returns the overall system status including all partitions and their nodes."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Partition 0 Details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/partitions/0",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "partitions", "0"]
+						},
+						"description": "Returns detailed information about partition 0."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Partition 1 Details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/partitions/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "partitions", "1"]
+						},
+						"description": "Returns detailed information about partition 1."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Partition 2 Details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/partitions/2",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "partitions", "2"]
+						},
+						"description": "Returns detailed information about partition 2."
+					},
+					"response": []
+				},
+				{
+					"name": "Resolve Partition for ACC001",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/resolve/ACC001",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "resolve", "ACC001"]
+						},
+						"description": "Resolves which partition an account belongs to."
+					},
+					"response": []
+				},
+				{
+					"name": "Resolve Partition for ACC002",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/resolve/ACC002",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "resolve", "ACC002"]
+						},
+						"description": "Resolves which partition ACC002 belongs to."
+					},
+					"response": []
+				},
+				{
+					"name": "Resolve Partition for ACC003",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/resolve/ACC003",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "resolve", "ACC003"]
+						},
+						"description": "Resolves which partition ACC003 belongs to."
+					},
+					"response": []
+				},
+				{
+					"name": "Simulate Leader Failure - Partition 0",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/partitions/0/simulate-failure",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "partitions", "0", "simulate-failure"]
+						},
+						"description": "Simulates a leader failure in partition 0 to test fault tolerance and leader election."
+					},
+					"response": []
+				},
+				{
+					"name": "Force Leader Election - Partition 0",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/partitions/0/elect",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "partitions", "0", "elect"]
+						},
+						"description": "Forces a new leader election in partition 0."
+					},
+					"response": []
+				},
+				{
+					"name": "Force Leader Election - Partition 1",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/partitions/1/elect",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "partitions", "1", "elect"]
+						},
+						"description": "Forces a new leader election in partition 1."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Error Scenarios",
+			"description": "Test cases for error handling",
+			"item": [
+				{
+					"name": "Create Duplicate Account (Should Fail)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"accountNumber\": \"ACC001\",\n    \"initialBalance\": 500.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "accounts"]
+						},
+						"description": "Attempts to create an account that already exists. Should fail."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Non-Existent Account",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/accounts/NONEXISTENT",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "accounts", "NONEXISTENT"]
+						},
+						"description": "Attempts to get an account that doesn't exist. Should return 404."
+					},
+					"response": []
+				},
+				{
+					"name": "Transfer with Negative Amount (Should Fail)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sourceAccountNumber\": \"ACC001\",\n    \"destinationAccountNumber\": \"ACC002\",\n    \"amount\": -50.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/client/transfer",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "transfer"]
+						},
+						"description": "Attempts to transfer a negative amount. Should fail validation."
+					},
+					"response": []
+				},
+				{
+					"name": "Transfer to Same Account (Should Fail)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sourceAccountNumber\": \"ACC001\",\n    \"destinationAccountNumber\": \"ACC001\",\n    \"amount\": 50.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/client/transfer",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "transfer"]
+						},
+						"description": "Attempts to transfer to the same account. Should fail."
+					},
+					"response": []
+				},
+				{
+					"name": "Transfer from Non-Existent Account",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sourceAccountNumber\": \"NONEXISTENT\",\n    \"destinationAccountNumber\": \"ACC001\",\n    \"amount\": 50.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/client/transfer",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "transfer"]
+						},
+						"description": "Attempts to transfer from an account that doesn't exist. Should fail."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Account with Negative Balance (Should Fail)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"accountNumber\": \"ACC_NEG\",\n    \"initialBalance\": -100.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "accounts"]
+						},
+						"description": "Attempts to create an account with negative initial balance. Should fail validation."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Test Workflow",
+			"description": "Complete test workflow to verify all features",
+			"item": [
+				{
+					"name": "1. Check System Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/status",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "status"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2. Create Test Account A (1000)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"accountNumber\": \"TEST_A\",\n    \"initialBalance\": 1000.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "accounts"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3. Create Test Account B (500)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"accountNumber\": \"TEST_B\",\n    \"initialBalance\": 500.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "accounts"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4. Verify Balances",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/clerk/accounts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "clerk", "accounts"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5. Transfer 200 from A to B",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sourceAccountNumber\": \"TEST_A\",\n    \"destinationAccountNumber\": \"TEST_B\",\n    \"amount\": 200.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/client/transfer",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "transfer"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6. Verify A Balance (800)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/client/balance/TEST_A",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "balance", "TEST_A"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "7. Verify B Balance (700)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/client/balance/TEST_B",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "balance", "TEST_B"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "8. Check Transaction History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/client/transactions",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "client", "transactions"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "9. Simulate Leader Failure",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/partitions/0/simulate-failure",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "partitions", "0", "simulate-failure"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "10. Verify System Still Works",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/status",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "status"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

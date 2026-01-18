@@ -1,0 +1,7 @@
+com\ewallet\partition\PartitionResolverTest.class
+com\ewallet\replication\LeaderElectionTest.class
+com\ewallet\transaction\TransactionServiceTest.class
+com\ewallet\partition\PartitionTest.class
+com\ewallet\service\AccountServiceTest.class
+com\ewallet\domain\AccountTest.class
+com\ewallet\EWalletApplicationTests.class
